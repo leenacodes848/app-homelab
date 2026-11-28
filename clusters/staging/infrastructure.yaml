@@ -1,0 +1,40 @@
+# Infrastructure for the staging cluster, applied in order:
+# 1. infra-controller: tools installed with Helm (Traefik, later others)
+# 2. infra-configs: settings that need thos tools to exist first
+#
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-controllers
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./infrastructure/controllers/staging
+  prune: true
+  # Don't report Ready until every HelmRelease in here is installed and healthy
+  # so infra-configs only starts once the tools actually work
+  #
+  wait: true
+---
+
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-configs
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: infra-controllers
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./infrastructure/configs/staging
+  prune: true

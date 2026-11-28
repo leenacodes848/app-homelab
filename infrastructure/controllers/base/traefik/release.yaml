@@ -1,0 +1,52 @@
+# Traefik, installed and upgraded by Flux from git. Shared by every cluster.
+# Routing uses the Gateway API: apps add an HTTPRoute that points at the
+# "traefik-gateway" Gateway in the "traefik" namespace.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: traefik
+  namespace: traefik
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: traefik
+      # Traefik v3.7.20. Stay on 42.x until k3s ships Gateway API v1.7+:
+      #   kubectl get crd gateways.gateway.networking.k8s.io \
+      #     -o jsonpath='{.metadata.annotations.gateway\.networking\.k8s\.io/bundle-version}'
+      # Chart 43.x (Traefik v3.8) needs Gateway API v1.7.0.
+      version: "42.4.3"
+      sourceRef:
+        kind: HelmRepository
+        name: traefik
+        namespace: traefik
+      interval: 12h
+  # The chart ships Traefik's own CRDs (IngressRoute, Middleware...). It does NOT
+  # ship the Gateway API CRDs; k3s installs those (helm-install-gateway-api-crd).
+  install:
+    crds: Create
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  values:
+    providers:
+      kubernetesGateway:
+        enabled: true # read Gateway/HTTPRoute resources
+    # The chart creates a GatewayClass "traefik" and a Gateway "traefik-gateway".
+    gateway:
+      listeners:
+        web:
+          port: 8000 # Traefik's internal "web" port
+          protocol: HTTP # HTTPS is handled by Cloudflare at the edge
+          namespacePolicy:
+            from: All # let HTTPRoutes in any app namespace attach
+    # Internal only: no ports 80/443 opened on this computer or home network.
+    # The Cloudflare tunnel (optional) reaches Traefik from inside the cluster.
+    # To expose it on the home network, see the optional patch in
+    # infrastructure/controllers/<cluster>/kustomization.yaml.
+    service:
+      spec:
+        type: ClusterIP

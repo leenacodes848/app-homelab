@@ -1,0 +1,18 @@
+# Controllers installed on the staging cluster
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base/traefik
+
+# OPTIONAL: let devices on the home network / Tailscale reach Traefik on ports
+# 80/443 of this machine. 
+# Leave commented out on machiens with personal data
+# patches:
+#   - target:
+#       kind: HelmRelease
+#       name: traefik
+#     patch: |-
+#       - op: replace
+#         path: /spec/values/service/spec/type
+#         value: LoadBalancer
+

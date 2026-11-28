@@ -1,0 +1,5 @@
+# Configs for the staging cluster that need the controllers to exist first
+# Empty for now
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: []

@@ -1,0 +1,10 @@
+# where flux downloads traefik helm chart from
+#
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: traefik
+  namespace: traefik
+spec:
+  interval: 12h
+  url: https://traefik.github.io/charts
