@@ -8,7 +8,6 @@ set -euo pipefail
 
 GITHUB_OWNER="leenacodes848"
 GITHUB_REPO="app-homelab"
-CLUSTER_PATH="clusters/homelab"
 
 # 1. ask for the token until one is entered
 GITHUB_TOKEN=""
@@ -30,6 +29,16 @@ flux --version
 flux check --pre
 
 # 4. install flux, commit it's files to the repo and add read only deploy key
+
+# Which cluster folder Flux should watch, e.g.: ./bootstrap/flux/install staging
+
+CLUSTER_NAME="${1:?Usage: $0<cluster-name> (e.g. staging or production)}"
+CLUSTER_PATH="clusters/$CLUSTER_NAME"
+
+if [[ ! -d "$(dirname "$0")/../../$CLUSTER_PATH" ]]; then
+	echo "Error: $CLUSTER_PATH does not exist in the repo." >&2
+	exit 1
+fi
 
 flux bootstrap github \
   --token-auth=false \
