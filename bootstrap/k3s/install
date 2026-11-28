@@ -1,0 +1,53 @@
+#!/usr/bin/bash
+# note: installs k3s on the homelab server using config.yaml next to this script
+# note: safe to re-run
+
+# saftey switch
+# -e (stops immediately if anything fails)
+# -u (stops if scripts uses variables that was never set)
+# -o pipefail (if a pipe fails the entire line is failed, not just last command)
+set -euo pipefail
+
+# stores the current directory in SCRIPT_DIR variable
+# $0 is current path
+# dirname cuts way the filename
+# cd goes into the folder and pwd gets teh full file path
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# creates directory and puts config in where k3s expects
+sudo mkdir -p /etc/rancher/k3s
+sudo cp "$SCRIPT_DIR/config.yaml" /etc/rancher/k3s/config.yaml
+
+# actually install k3s
+# curl downloads the the install script
+# -s means silent no progres bar
+# -f means fail if server returns error
+# -L means follow redirects
+# | pipes to the next command
+# INSTALL_K3S_CHANNEL=stable sets the setting for this one command only to use latest stable release
+# sh - runs the script it was handed
+curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL=stable sh -
+
+
+# makes a directory where kubectl, Helm and Flux looks by default for config
+mkdir -p "$HOME/.kube"
+
+sudo cp /etc/rancher/k3s/k3s.yaml "$HOME/.kube/config"
+
+
+# makes you the owner of the copy
+# id -u is your user id
+# id -g is your group id
+sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
+
+# sets permission so only you can read and edit
+chmod 600 "$HOME/.kube/config"
+
+# checks whether setting is in .bashrc file
+# -q quiet mode, means to signal yes or no silently
+# if setting not found then add to .bashrc file
+grep -q  'KUBECONFIG=' "$HOME/.bashrc" || echo 'export KUBECONFIG=$HOME/.kube/config' >> "$HOME/.bashrc"
+
+# prints done and reminds you of next steps
+echo "Done. Run: source ~/.bashrc && kubectl get nodes"
+

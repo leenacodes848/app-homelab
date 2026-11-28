@@ -1,0 +1,8 @@
+# k3s server config
+# not read by FluxCD
+# after edit, re-run install.sh and restart k3s
+#
+#
+write-kubeconfig-mode: "0600"
+disable:
+  - traefik # FluxCD installs Traefik
