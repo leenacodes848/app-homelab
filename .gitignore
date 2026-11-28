@@ -1,0 +1,9 @@
+.env
+.envrc.local
+*.token
+kubeconfig*
+*.kubeconfig
+k3s.yaml
+homelab.yaml
+age.agekey
+keys.txt
