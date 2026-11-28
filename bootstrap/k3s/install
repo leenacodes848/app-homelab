@@ -46,6 +46,7 @@ chmod 600 "$HOME/.kube/config"
 # checks whether setting is in .bashrc file
 # -q quiet mode, means to signal yes or no silently
 # if setting not found then add to .bashrc file
+# shellcheck disable=SC2016  # single quotes on purpose: write the literal $HOME into .bashrc
 grep -q  'KUBECONFIG=' "$HOME/.bashrc" || echo 'export KUBECONFIG=$HOME/.kube/config' >> "$HOME/.bashrc"
 
 # prints done and reminds you of next steps

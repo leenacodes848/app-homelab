@@ -1,0 +1,45 @@
+#!/usr/bin/bash
+
+# note: installs the Flux CLI and connect cluster to app-homelab repo
+# note: run after bootstrap/k3s/install
+# note: this is safe to re-run
+
+set -euo pipefail
+
+GITHUB_OWNER="leenacodes848"
+GITHUB_REPO="app-homelab"
+CLUSTER_PATH="clusters/homelab"
+
+# 1. ask for the token until one is entered
+GITHUB_TOKEN=""
+while [[ -z "$GITHUB_TOKEN" ]]; do
+  read -rsp "Github token (only ask once to add a deploy key): " GITHUB_TOKEN
+  echo
+  [[ -z  "$GITHUB_TOKEN" ]] && echo "No token entered, try again."
+
+done
+export GITHUB_TOKEN
+
+# 2. install Flux CLI if it's missing
+if ! command  -v flux > /dev/null 2>&1; then
+  curl -s https://fluxcd.io/install.sh | sudo bash
+fi
+flux --version
+
+# 3. make sure cluster is ready for flux
+flux check --pre
+
+# 4. install flux, commit it's files to the repo and add read only deploy key
+
+flux bootstrap github \
+  --token-auth=false \
+  --owner="$GITHUB_OWNER" \
+  --repository="$GITHUB_REPO" \
+  --branch=main \
+  --path="$CLUSTER_PATH" \
+  --personal
+
+unset GITHUB_TOKEN
+
+echo "Done. Run: git pull && flux get kustomizations"
+
