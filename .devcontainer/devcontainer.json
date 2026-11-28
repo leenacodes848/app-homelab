@@ -1,47 +1,45 @@
-// Dev container for app-homelab: cluster tools (kubectl, helm, flux, sops, age, shellcheck) plus neovim
-// default shell: bash
-
+// Dev container for app-homelab: cluster tools (kubectl, helm, flux, sops, age, shellcheck) plus neovim.
+// Default shell: bash.
+//
 // To switch to zsh:
-// 1. In "features", uncomment the common-utils block
-// 2. In "customizations.vscode.settings", comment out the bash line and uncomment the zsh line below it
-// 3. In VS Code: Ctrl/Cmd+Shift+P -> "Dev Containers: Rebuild Containers". (shell is set when container is built)
-// to swich back to bash, revers setps 1-2 and rebuild
-
+//   1. In "features", uncomment the common-utils block (the 4 lines marked ZSH).
+//   2. In "customizations.vscode.settings", comment out the bash line and uncomment the zsh line below it.
+//   3. In VS Code: Ctrl/Cmd+Shift+P -> "Dev Containers: Rebuild Container" (the shell is set when the container is built).
+// To switch back to bash, reverse steps 1-2 and rebuild.
 {
   "name": "app-homelab",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
-	  // ZSH: uncomment 4 lines to install zsh and make it the default shell
-	  // "ghcr.io/devcontainers/features/common-utils:2": {
-	  //	  "installZsh": true,
-	  //	  "configureZshAsDefaultShell": true
-	  //},
-	  "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {"minikube": "none" },
-	  "ghcr.io/jsburckhardt/devcontianer-features/flux:1": {},
-	  "ghcr.io/mpriscella/features/sop:1": {}
+    // ZSH: uncomment these 4 lines to install zsh and make it the default shell
+    // "ghcr.io/devcontainers/features/common-utils:2": {
+    //   "installZsh": true,
+    //   "configureZshAsDefaultShell": true
+    // },
+    // cluster tools
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "minikube": "none" },
+    "ghcr.io/jsburckhardt/devcontainer-features/flux:1": {},
+    "ghcr.io/mpriscella/features/sops:1": {}
   },
-  // age for SOPS keys and shellcheck from Ubuntu's package list
+  // neovim, age (SOPS keys) and shellcheck from Ubuntu's package list
   "postCreateCommand": "sudo apt-get update && sudo apt-get install -y neovim age shellcheck",
-  // Use the laptops' homelab kubeconfig, read-only. It is never copied to repo
+  // The host's homelab kubeconfig, read-only. It is never copied into the repo.
+  // ~/.kube must exist on the host (mkdir -p ~/.kube) or the container won't start.
   "mounts": [
-	  "source=${localEnv:HOME}/.kube,target=/home/vscode/.kube,type=bind, readonly"
+    "source=${localEnv:HOME}/.kube,target=/home/vscode/.kube,type=bind,readonly"
   ],
-  "remoteEnv": {"KUBECONFIG": "/home/vscode/.kube/homelab.yaml" },
+  "remoteEnv": { "KUBECONFIG": "/home/vscode/.kube/homelab.yaml" },
   "customizations": {
-	  "vscode": {
-		  "settings": {
-			  "terminal.integrated.defaultProfile.linux": "bash"
-			  // ZSH: comment out the bash line above and uncomment this one
-			  // "terminal.integrated.defaultProfile.linux": "zsh"
-		  },
-		  "extensions": [
-			  "redhat.vscode-yaml",
-			  "ms-kubernetes-tools.vscode-kubernetes-tools",
-			  "timonwong.shellcheck"
-		  ]
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+        // ZSH: comment out the bash line above and uncomment this one
+        // "terminal.integrated.defaultProfile.linux": "zsh"
+      },
+      "extensions": [
+        "redhat.vscode-yaml",
+        "ms-kubernetes-tools.vscode-kubernetes-tools",
+        "timonwong.shellcheck"
+      ]
+    }
   }
-
-
-}
-
 }
