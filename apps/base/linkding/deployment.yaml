@@ -25,16 +25,16 @@ spec:
               mountPath: /etc/linkding/data
           readinessProbe:
             httpGet:
-              path: /heath
+              path: /health
               port: http
             initialDelaySeconds: 10
-            resources:
-              requests:
-                cpu: 50m
-                memory: 128Mi
-              limits:
-                memory: 512Mi
-            volumes:
-              - name: data
-                persistentVolumeClaim:
-                  claimName: linkding-data
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: linkding-data
