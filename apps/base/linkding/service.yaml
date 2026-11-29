@@ -1,0 +1,13 @@
+# Stable in-cluster name and port for the linkding pod
+#
+apiVersion: v1
+kind: Service
+metadata:
+  name: linkding
+spec:
+  selector:
+    app: linkding
+  ports:
+    - name: http
+      port: 80
+      targetPort: http # the container port named "http" (9090)

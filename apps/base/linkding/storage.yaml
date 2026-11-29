@@ -1,0 +1,15 @@
+# Disk space for linkding's database. 
+# k3s's local-path storage keeps it under /var/lib/rancher/k3s/storage on the server
+# it services pod restarts
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: linkding-data
+spec:
+  accessModes:
+    - ReadWriteOnce # one node can write to it at a time
+  storageClassName: local-path # built into k3s
+  resources:
+    requests:
+      storage: 1Gi

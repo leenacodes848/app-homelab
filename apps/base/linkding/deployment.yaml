@@ -4,6 +4,8 @@ metadata:
   name: linkding
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: linkding
@@ -14,6 +16,25 @@ spec:
     spec:
       containers:
         - name: linkding
-          image: sissbruecker/linkding:1.31.0
+          image: sissbruecker/linkding:1.47.0
           ports:
-            - containerPort: 9090
+            - name: http
+              containerPort: 9090 # linkding's default port
+          volumeMounts:
+            - name: data
+              mountPath: /etc/linkding/data
+          readinessProbe:
+            httpGet:
+              path: /heath
+              port: http
+            initialDelaySeconds: 10
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+            volumes:
+              - name: data
+                persistentVolumeClaim:
+                  claimName: linkding-data
