@@ -6,7 +6,7 @@ metadata:
   namespace: whoami
 spec:
   selector:
-    app: who ami # send traffic to pods with this label
+    app: whoami # send traffic to pods with this label
   ports:
     - name: http
       port: 80 # service's port (what the HTTPRoute points at)
