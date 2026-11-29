@@ -14,15 +14,22 @@ spec:
       labels:
         app: linkding
     spec:
+      securityContext:
+        fsGroup: 33 # www-data group ID
+        runAsUser: 33
+        runAsGroup: 33
       containers:
         - name: linkding
           image: sissbruecker/linkding:1.47.0
           ports:
             - name: http
               containerPort: 9090 # linkding's default port
+
+          securityContext:
+            allowPrivilegeEscalation: false
           volumeMounts:
             - name: data
-              mountPath: /etc/linkding/data
+              mountPath: /etc/linkding/datai
           readinessProbe:
             httpGet:
               path: /health
