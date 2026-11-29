@@ -16,4 +16,4 @@ spec:
         - name: linkding
           image: sissbruecker/linkding:1.31.0
           ports:
-            - containerPort: 9091
+            - containerPort: 9090
