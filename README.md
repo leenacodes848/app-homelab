@@ -75,9 +75,13 @@ the container), replacing `SERVER_IP` with the k3s server's IP:
 ```bash
 mkdir -p ~/.kube
 scp hadronair@SERVER_IP:~/.kube/config ~/.kube/homelab.yaml
-sed -i 's/127.0.0.1/SERVER_IP/' ~/.kube/homelab.yaml
+sed -i.bak 's/127.0.0.1/SERVER_IP/' ~/.kube/homelab.yaml && rm ~/.kube/homelab.yaml.bak
 chmod 600 ~/.kube/homelab.yaml
 ```
+
+The `sed -i.bak` form works on both macOS and Linux (macOS `sed -i` needs a
+backup suffix, so plain `sed -i '...'` fails there). The `.bak` copy is removed
+right after.
 
 On the k3s server, allow the API port from that host only:
 ```bash
