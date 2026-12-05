@@ -7,3 +7,7 @@ k3s.yaml
 homelab.yaml
 age.agekey
 keys.txt
+
+# Cloudflare Tunnel login and credentials (they live in ~/.cloudflared, never in the repo)
+.cloudflared/
+cert.pem
