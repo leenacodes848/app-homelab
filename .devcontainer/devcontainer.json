@@ -18,14 +18,20 @@
     // cluster tools
     "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "minikube": "none" },
     "ghcr.io/jsburckhardt/devcontainer-features/flux:1": {},
-    "ghcr.io/mpriscella/features/sops:1": {}
+    "ghcr.io/mpriscella/features/sops:1": {},
+    // GitHub CLI, for opening PRs from the container
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   // neovim, age (SOPS keys) and shellcheck from Ubuntu's package list
-  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y neovim age shellcheck",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y neovim age shellcheck && curl -fsSL -o /tmp/cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-$(dpkg --print-architecture).deb && sudo dpkg -i /tmp/cloudflared.deb && rm /tmp/cloudflared.deb",
   // The host's homelab kubeconfig, read-only. It is never copied into the repo.
   // ~/.kube must exist on the host (mkdir -p ~/.kube) or the container won't start.
   "mounts": [
-    "source=${localEnv:HOME}/.kube,target=/home/vscode/.kube,type=bind,readonly"
+    "source=${localEnv:HOME}/.kube,target=/home/vscode/.kube,type=bind,readonly",
+    // The host's Cloudflare Tunnel login and credentials. Read-write so `cloudflared tunnel login`
+    // and `tunnel create` can save files. Never copied into the repo.
+    // ~/.cloudflared must exist on the host (mkdir -p ~/.cloudflared) or the container won't start.
+    "source=${localEnv:HOME}/.cloudflared,target=/home/vscode/.cloudflared,type=bind"
   ],
   "remoteEnv": { "KUBECONFIG": "/home/vscode/.kube/homelab.yaml" },
   "customizations": {
