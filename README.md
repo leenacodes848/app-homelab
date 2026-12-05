@@ -104,62 +104,149 @@ daemon`, Docker Desktop isn't running yet. Open it and wait for
 
 #### Part B: Connect the Mac to the cluster
 
-**Step 6: Find the two IP addresses you'll need.**
-- **(Mac)** Log in to the server the way you normally do (your router's app
-  lists the server's IP if you don't know it):
-  ```bash
-  ssh SERVER_USER@SERVER_IP
-  ```
-- **(server)** Print the server's IP. Use the first address it shows:
-  ```bash
-  hostname -I
-  ```
-  Type `exit` to go back to the Mac.
-- **(Mac)** Print the Mac's IP on your home network. If this prints nothing,
-  try `en1` instead of `en0`:
-  ```bash
-  ipconfig getifaddr en0
-  ```
+In this part you copy the cluster's login file from the server to the Mac, and
+open the server's firewall so the Mac can reach the cluster. Afterwards:
 
-**Step 7 (Mac): Save them for this Terminal window.** Replace the example
-values with your own. They only last until you close the window, so do
-steps 7–9 in the same window.
+- **On the Mac:** one new file, `~/.kube/homelab.yaml`. The dev container uses it to talk to the cluster.
+- **On the server:** one new firewall rule. Nothing else changes.
+- **In the repo:** nothing. The login file stays outside the repo folder.
+
+**Step 6: Write down two IP addresses.**
+
+1. **The server's IP.** This is the address you type to log in to the server
+   with `ssh`. For example, if you log in with `ssh alex@192.168.1.50`, the
+   server's IP is `192.168.1.50` and your login name is `alex`. Write down both.
+
+   <details>
+   <summary>Not sure of the server's IP?</summary>
+
+   Log in to the server however you normally do (or plug in a screen and
+   keyboard), then run this **on the server**:
+   ```bash
+   ip -4 route get 1.1.1.1
+   ```
+   The number right after the word `src` is the server's IP.
+
+   Avoid `hostname -I` for this. It lists every address the server has,
+   including k3s's internal ones, which aren't the address you want:
+
+   | Address looks like | What it is | Use it? |
+   |---|---|---|
+   | `192.168.x.x` (some routers use `10.0.x.x`) | The server on your home network | **Yes** |
+   | `10.42.x.x` or `10.43.x.x` | k3s's internal network | No |
+   | `172.17.x.x` and similar | Docker's internal network | No |
+   | Anything with colons, like `fe80::…` | IPv6 addresses | No |
+
+   </details>
+
+2. **The Mac's IP.** Run this **on the Mac**:
+   ```bash
+   ipconfig getifaddr en0
+   ```
+   It prints one address, such as `192.168.1.20`. `en0` is usually Wi-Fi.
+   If it prints nothing, the Mac may be on a wired connection, so try `en1`.
+   Write this address down too.
+
+   The Mac's IP usually starts with the same three numbers as the server's
+   (for example `192.168.1.`). If they look very different, the two may not be
+   on the same home network.
+
+**Step 7 (Mac): Give Terminal the addresses.**
+
+Open a **new Terminal window on the Mac**. Make sure you're not logged in to
+the server: if the prompt shows the server's name, type `exit`. Then type
+these three lines, using your own values from step 6:
 ```bash
-SERVER_IP=192.168.1.50      # the server's IP from step 6
-SERVER_USER=yourname        # your login name on the server
-MAC_IP=192.168.1.20         # the Mac's IP from step 6
+SERVER_IP=192.168.1.50
+SERVER_USER=alex
+MAC_IP=192.168.1.20
 ```
 
-**Step 8 (Mac): Copy the cluster login (kubeconfig) from the server.**
+These are **shell variables**: short labels this Terminal window remembers.
+After `SERVER_IP=192.168.1.50`, anywhere a command says `$SERVER_IP`, Terminal
+uses `192.168.1.50`. They save you retyping the addresses in the next steps.
+
+- **No file is created.** Nothing is saved anywhere.
+- **No spaces around `=`.** `SERVER_IP = 192.168.1.50` won't work.
+- **They're forgotten when you close this window.** Do steps 7, 8 and the
+  last check in step 9 in this same window. If you close it by mistake, type
+  the three lines again.
+
+Check that Terminal remembered them. Each line should print your value:
 ```bash
-mkdir -p ~/.kube
-scp "$SERVER_USER@$SERVER_IP:~/.kube/config" ~/.kube/homelab.yaml
-sed -i.bak "s/127.0.0.1/$SERVER_IP/" ~/.kube/homelab.yaml && rm ~/.kube/homelab.yaml.bak
-chmod 600 ~/.kube/homelab.yaml
+echo "$SERVER_IP"
+echo "$SERVER_USER"
+echo "$MAC_IP"
 ```
-Check that the server line now shows the server's IP, not `127.0.0.1`:
-```bash
-grep server: ~/.kube/homelab.yaml
-```
-This file is a full admin login to the cluster. It stays in `~/.kube` on the
-Mac, outside the repo. **Never copy it into the repo or commit it.**
+
+**Step 8 (Mac): Copy the cluster's login file to the Mac.**
+
+When k3s was installed, it made a login file **on the server** at
+`~/.kube/config`. It works like a key: anyone who has it is in full control of
+the cluster. This step copies it **to the Mac**, under a new name, and adjusts
+it so it works from the Mac. The server's copy isn't changed.
+
+Run these **on the Mac**, in the window from step 7, one at a time:
+
+1. Make a hidden `.kube` folder in your Mac's home folder. If it's already
+   there, nothing happens:
+   ```bash
+   mkdir -p ~/.kube
+   ```
+2. Copy the server's login file to the Mac as `~/.kube/homelab.yaml`. `scp`
+   copies files over SSH, so it may ask for your server password:
+   ```bash
+   scp "$SERVER_USER@$SERVER_IP:~/.kube/config" ~/.kube/homelab.yaml
+   ```
+3. Point the file at the server. On the server the file says to connect to
+   `127.0.0.1`, which means "this same machine". On the Mac that would point at
+   the Mac itself, so this swaps in the server's IP. `sed` keeps a backup
+   (`.bak`) while it edits, and the `rm` part deletes it afterwards:
+   ```bash
+   sed -i.bak "s/127.0.0.1/$SERVER_IP/" ~/.kube/homelab.yaml && rm ~/.kube/homelab.yaml.bak
+   ```
+4. Make the file readable only by you:
+   ```bash
+   chmod 600 ~/.kube/homelab.yaml
+   ```
+5. Check the result:
+   ```bash
+   grep server: ~/.kube/homelab.yaml
+   ```
+   It should show the server's IP, like
+   `server: https://192.168.1.50:6443`. If it still says `127.0.0.1`, check
+   `echo "$SERVER_IP"` prints your IP, then run part 3 again.
+
+**Never copy this file into the repo or commit it.** It stays in `~/.kube` on
+the Mac. The repo's `.gitignore` also blocks the name `homelab.yaml`, as a
+backstop.
 
 **Step 9: Let the Mac reach the cluster.**
-- **(server)** Log in again with `ssh` and check whether the firewall is on:
-  ```bash
-  sudo ufw status
-  ```
-  If it says `Status: active`, allow the cluster's port (6443) from the Mac
-  only. Type the Mac's IP from step 6 in place of `MAC_IP`, because the
-  variables from step 7 only exist on the Mac:
-  ```bash
-  sudo ufw allow from MAC_IP to any port 6443 proto tcp
-  ```
-  Type `exit` to go back to the Mac.
-- **(Mac)** Check that the port answers. It should say `succeeded`:
-  ```bash
-  nc -zv "$SERVER_IP" 6443
-  ```
+
+The cluster listens on port 6443 on the server. If the server's firewall is
+on, it blocks the Mac until you allow it.
+
+1. **(server)** Log in to the server with `ssh`, as you normally do, and check
+   whether the firewall is on:
+   ```bash
+   sudo ufw status
+   ```
+   - If it says `Status: inactive`, skip to part 3.
+   - If it says `Status: active`, do part 2.
+2. **(server)** Allow port 6443, from the Mac only. The variables from step 7
+   only exist on the Mac, so **type the Mac's IP yourself** in place of
+   `MAC_IP`. For example, `sudo ufw allow from 192.168.1.20 to any port 6443 proto tcp`:
+   ```bash
+   sudo ufw allow from MAC_IP to any port 6443 proto tcp
+   ```
+   Then type `exit` to go back to the Mac.
+3. **(Mac)** In the window from step 7, check that the Mac can reach the
+   cluster:
+   ```bash
+   nc -zv "$SERVER_IP" 6443
+   ```
+   It should end with `succeeded!`. If it waits and then fails, check the
+   firewall rule used the Mac's current IP.
 
 #### Part C: Open the dev container
 
