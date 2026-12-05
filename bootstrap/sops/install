@@ -1,0 +1,37 @@
+#!/usr/bin/bash
+
+# Sets up SOPS decryption on this machine's cluster
+# Only needed for opitonal features that keep secrets in git (e.g. Cloudflare tunnel)
+# Creates an age key (if missing) and loads it into the cluster as the flux-system/sops-age secret
+# Safe to re-run
+#
+set -euo pipefail
+KEY_FILE="$HOME/.config/sops/age/keys.txt"
+
+# 1. Install age if it's missing
+
+if ! command -v age-keygen >/dev/null 2>&1; then
+  sudo apt-get update && sudo apt-get install -y age
+fi
+
+# 2. Create key once. Never overwrite it: secrets encrypted with the old key
+
+if [[ ! -f "$KEY_FILE" ]]; then
+  mkdir -p "$(dirname "$KEY_FILE")"
+  age-keygen -o "$KEY_FILE"
+  chmod 600 "$KEY_FILE"
+  echo "Created new age key: $KEY_FILE"
+  echo "BACK IT UP NOW (e.g. password manager). If it's lost, encrypted secrets can't be recoverd."
+fi
+
+# 3. Load the private key into the cluster so Flux can decrypt
+kubectl create secret generic sops-age \
+  --namespace=flux-system \
+  --from-file=age.agekey="$KEY_FILE" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+# 4. Show the public key to put in .sops.yaml
+echo
+echo "Public key (paste into .sops.yaml, safe to commit):"
+age-keygen -y "$KEY_FILE"
+
