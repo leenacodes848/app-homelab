@@ -5,6 +5,7 @@ kind: Service
 metadata:
   name: linkding
 spec:
+  type: ClusterIP # internal only; reached through Traefik / the tunnel
   selector:
     app: linkding
   ports:
