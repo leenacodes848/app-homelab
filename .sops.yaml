@@ -1,0 +1,7 @@
+# SOPS rules: which files to encrypt and with which key
+# Only files named *.sops.yaml and only their data/stringData values
+
+creation_rules:
+  - path_regex: .*\.sops\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1lt4wu622e2gkjv0czme7xkxa0mjcn0e4unuu7mjja86uzphhrqzq4ngjgm # age1...; safe to commit
