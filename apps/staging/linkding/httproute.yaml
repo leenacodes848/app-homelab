@@ -9,7 +9,7 @@ spec:
     - name: traefik-gateway
       namespace: traefik
   hostnames:
-    - linkding.staging.home
+    - linkding-ubuntu.leenalee.stream
   rules:
     - matches:
         - path:

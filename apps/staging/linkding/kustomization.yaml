@@ -4,3 +4,19 @@ namespace: linkding
 resources:
   - ../../base/linkding/
   - httproute.yaml
+patches:
+  # Staging's public address. Linkding only accepts logins and saves (POST
+  # requests) from origins it trusts; behind Cloudflare + Traefik it must be told.
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: linkding
+      spec:
+        template:
+          spec:
+            containers:
+              - name: linkding
+                env:
+                  - name: LD_CSRF_TRUSTED_ORIGINS
+                    value: https://linkding-ubuntu.leenalee.stream

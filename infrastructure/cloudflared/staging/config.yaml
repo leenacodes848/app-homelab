@@ -1,0 +1,14 @@
+# cloudflared config for the STAGING tunnel.
+# Every hostname goes to Traefik; Traefik picks the app using each app's HTTPRoute.
+# To publish a new app: add its hostname below, add it to the app's HTTPRoute,
+# and create its DNS record: cloudflared tunnel route dns linkding-ubuntu <hostname>
+tunnel: 4e175f3a-cd63-468e-a13a-497d92224e45 # from: cloudflared tunnel list
+credentials-file: /etc/cloudflared/creds/credentials.json
+metrics: 0.0.0.0:2000
+no-autoupdate: true
+
+ingress:
+  - hostname: linkding-ubuntu.leenalee.stream
+    service: http://traefik.traefik.svc.cluster.local:80
+  # Anything else: 404
+  - service: http_status:404
