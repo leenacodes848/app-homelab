@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cloudflared
+resources:
+  - ../base
+  - credentials.sops.yaml
+configMapGenerator:
+  # Builds a ConfigMap from config.yaml. Kustomize adds a hash to its name, so
+  # any edit to config.yaml makes cloudflared restart and pick it up.
+  - name: cloudflared-config
+    files:
+      - config.yaml
