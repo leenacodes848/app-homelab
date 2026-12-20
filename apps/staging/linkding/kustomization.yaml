@@ -4,6 +4,7 @@ namespace: linkding
 resources:
   - ../../base/linkding/
   - httproute.yaml
+  - superuser.sops.yaml # encrypted; Flux decrypts it (see clusters/staging/apps.yaml)
 patches:
   # Staging's public address. Linkding only accepts logins and saves (POST
   # requests) from origins it trusts; behind Cloudflare + Traefik it must be told.
@@ -20,3 +21,6 @@ patches:
                 env:
                   - name: LD_CSRF_TRUSTED_ORIGINS
                     value: https://linkding-ubuntu.leenalee.stream
+                envFrom:
+                  - secretRef:
+                      name: linkding-superuser
