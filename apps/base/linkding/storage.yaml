@@ -6,10 +6,11 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: linkding-data
+  namespace: linkding
 spec:
   accessModes:
     - ReadWriteOnce # one node can write to it at a time
   storageClassName: local-path # built into k3s
   resources:
     requests:
-      storage: 1Gi
+      storage: 100Mi

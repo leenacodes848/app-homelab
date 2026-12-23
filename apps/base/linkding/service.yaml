@@ -5,10 +5,10 @@ kind: Service
 metadata:
   name: linkding
 spec:
-  type: ClusterIP # internal only; reached through Traefik / the tunnel
   selector:
     app: linkding
   ports:
     - name: http
       port: 80
       targetPort: http # the container port named "http" (9090)
+  type: ClusterIP # internal only; reached through Traefik / the tunnel
