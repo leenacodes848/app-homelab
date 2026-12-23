@@ -13,4 +13,6 @@ spec:
   storageClassName: local-path # built into k3s
   resources:
     requests:
-      storage: 100Mi
+      # Can't be shrunk after the volume is created.
+      # reserve or cap disk space, it's a label, not a limit.
+      storage: 1Gi
