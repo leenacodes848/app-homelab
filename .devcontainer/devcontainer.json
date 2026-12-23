@@ -21,9 +21,11 @@
     "ghcr.io/mpriscella/features/sops:1": {},
     // GitHub CLI, for opening PRs from the container
     "ghcr.io/devcontainers/features/github-cli:1": {}
+    // neovim 
+    // "ghcr.io/devcontainers-extra/features/neovim-homebrew:1": {}
   },
-  // neovim, age (SOPS keys) and shellcheck from Ubuntu's package list
-  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y neovim age shellcheck && curl -fsSL -o /tmp/cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-$(dpkg --print-architecture).deb && sudo dpkg -i /tmp/cloudflared.deb && rm /tmp/cloudflared.deb",
+  // install using script, includes neovim, age (SOPS keys) and shellcheck from Ubuntu's package list
+  "postCreateCommand": "bash .devcontainer/post-create",
   // The host's homelab kubeconfig, read-only. It is never copied into the repo.
   // ~/.kube must exist on the host (mkdir -p ~/.kube) or the container won't start.
   "mounts": [
@@ -33,7 +35,6 @@
     // ~/.cloudflared must exist on the host (mkdir -p ~/.cloudflared) or the container won't start.
     "source=${localEnv:HOME}/.cloudflared,target=/home/vscode/.cloudflared,type=bind"
   ],
-  "remoteEnv": { "KUBECONFIG": "/home/vscode/.kube/homelab.yaml" },
   "customizations": {
     "vscode": {
       "settings": {

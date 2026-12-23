@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+
+set -euo pipefail
+
+arch="$(dpkg --print-architecture)"
+
+# apt packages: add new ones here
+sudo apt-get update
+sudo apt-get install -y neovim age shellcheck dnsutils
+
+# tools released as .deb files on GitHub
+install_deb() {
+  local tmp
+  tmp="$(mktemp --suffix=.deb)"
+  curl -fsSL -o "$tmp" "$1"
+  sudo dpkg -i "$tmp"
+  rm -f "$tmp"
+}
+
+install_deb "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${arch}.deb"
+install_deb "https://github.com/derailed/k9s/releases/latest/download/k9s_linux_${arch}.deb"
