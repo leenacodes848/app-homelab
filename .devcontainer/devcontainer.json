@@ -44,7 +44,8 @@
       "extensions": [
         "redhat.vscode-yaml",
         "ms-kubernetes-tools.vscode-kubernetes-tools",
-        "timonwong.shellcheck"
+        "timonwong.shellcheck",
+        "ms-vscode-remote.remote-containers"
       ]
     }
   }
